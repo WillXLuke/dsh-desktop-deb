@@ -44,6 +44,17 @@ pnpm dsh web
 
 `pnpm run build` 会准备仓库产物。`pnpm dsh web` 会直接使用这些已构建产物，不会重新构建。
 
+### 构建 Linux Debian 软件包
+
+在 Linux x64 上，执行 `pnpm install` 后构建并安装未签名的桌面软件包：
+
+```sh
+pnpm run package:desktop:linux:x64:local
+sudo apt install apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/deepseek-harness-*-linux-amd64-unsigned.deb
+```
+
+该软件包安装到 `/opt/DeepSeek Harness`，并注册 `deepseek-harness` 命令和桌面入口。正式发布构建与签名要求见 [Desktop 打包指南](apps/desktop/packaging/README.zh.md)。
+
 ## 社区与支持
 
 - 通过 [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions) 提交反馈或 bug 报告。

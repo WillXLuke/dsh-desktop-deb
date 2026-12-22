@@ -40,6 +40,17 @@ pnpm dsh web
 
 `pnpm run build` prepares the repository artifacts. `pnpm dsh web` uses those built artifacts without rebuilding.
 
+### Build the Linux Debian package
+
+On Linux x64, after `pnpm install`, build the unsigned desktop package and install it:
+
+```sh
+pnpm run package:desktop:linux:x64:local
+sudo apt install apps/desktop/.desktop-build/targets/linux-x64/unsigned-artifacts/deepseek-harness-*-linux-amd64-unsigned.deb
+```
+
+The package installs under `/opt/DeepSeek Harness` and registers the `deepseek-harness` command and desktop entry. See [Desktop packaging](apps/desktop/packaging/README.md) for release builds and signing requirements.
+
 ## Community and support
 
 - Submit feedback or bug reports through [GitHub Discussions](https://github.com/deepseek-ai/deepseek-harness/discussions).
