@@ -20,10 +20,31 @@ vi.mock('node:fs/promises', async importOriginal => ({
 }))
 
 describe('installer preparation preserves application dependencies', () => {
-  it('stages a local Linux AppImage with a named executable and no publish provider', async () => {
+  it('stages a local Linux Debian package with a named executable and no publish provider', async () => {
     const { createElectronBuilderConfig } = await import('../scripts/electron-builder-config.mjs')
     const config = createElectronBuilderConfig({ DSH_DESKTOP_APP_ID: 'com.deepseek.harness', DSH_DESKTOP_UNSIGNED: '1' }, 'linux', 'x64')
-    expect(config).toMatchObject({ toolsets: { appimage: '1.0.3' }, linux: { syncDesktopName: true, target: ['AppImage'], executableName: 'deepseek-harness', executableArgs: [] }, publish: null })
+    expect(config).toMatchObject({
+      toolsets: { appimage: '1.0.3' },
+      linux: {
+        syncDesktopName: true, target: ['deb'], executableName: 'deepseek-harness', executableArgs: [],
+        category: 'Development', synopsis: 'DeepSeek Harness desktop application',
+      },
+      deb: {
+        packageName: 'deepseek-harness', priority: 'optional', packageCategory: 'devel',
+        maintainer: 'Hangzhou DeepSeek Artificial Intelligence Co., Ltd. <noreply@deepseek.com>',
+        depends: [
+          'libgtk-3-0 | libgtk-3-0t64', 'libnotify4', 'libnss3', 'libxss1', 'libxtst6', 'xdg-utils',
+          'libatspi2.0-0 | libatspi2.0-0t64', 'libuuid1', 'libsecret-1-0',
+        ],
+        recommends: ['libayatana-appindicator3-1 | libappindicator3-1'],
+      },
+      publish: null,
+    })
+    const linuxIcon = config.linux.icon
+    expect(linuxIcon).toContain('linux-icons')
+    for (const size of ['16', '24', '32', '48', '64', '128', '256', '512']) {
+      expect(readFileSync(join(linuxIcon, `${size}x${size}.png`)).subarray(1, 4).toString()).toBe('PNG')
+    }
     expect(config.files).toContainEqual(expect.objectContaining({ to: 'dsh' }))
     expect(config.files).toContainEqual(expect.objectContaining({ to: 'dsh/node_modules' }))
     expect(config.extraResources).not.toContainEqual(expect.objectContaining({ to: 'dsh' }))
@@ -54,6 +75,7 @@ describe('installer preparation preserves application dependencies', () => {
       DSH_DESKTOP_AUTO_UPDATE_ENV: 'production', DSH_DESKTOP_UPDATE_CHANNEL: channel,
       DSH_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN: 'https://policy.example.com' }, 'linux', 'x64')
     expect(config).toMatchObject({ toolsets: { appimage: '1.0.3' }, appId: 'com.deepseek.dsh', extraMetadata: { dshDesktopUpdateChannel: channel },
+      linux: { target: ['AppImage'] },
       publish: [{ provider: 'generic', url: 'https://download.deepseek.com/dsh-desk/feeds/linux-x64/', channel }] })
   })
 

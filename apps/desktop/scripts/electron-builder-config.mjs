@@ -109,6 +109,8 @@ export function createElectronBuilderConfig(
     installWindowsNsisBootstrapSigner({ sign: windowsSigner })
   }
   const update = unsigned ? undefined : resolveDesktopAutoUpdateConfig(env, resolvedPlatform, resolvedArch)
+  // Local unsigned Linux builds produce a Debian package; release builds retain the AppImage update payload.
+  const linuxTargets = unsigned ? ['deb'] : ['AppImage']
   if (preparedRuntime !== undefined) buildPaths.dsh = preparedRuntime
   // electron-builder merges extraMetadata into the packaged manifest, so a build version here reaches
   // the artifact names, the update feed, and the installed app.getVersion() the updater compares against.
@@ -270,9 +272,29 @@ export function createElectronBuilderConfig(
       syncDesktopName: true,
       executableName: 'deepseek-harness',
       executableArgs: [],
-      icon: fileURLToPath(new URL('../resources/icon-windows.png', import.meta.url)),
+      icon: fileURLToPath(new URL('../resources/linux-icons', import.meta.url)),
       category: 'Development',
-      target: ['AppImage'],
+      synopsis: 'DeepSeek Harness desktop application',
+      description: 'Desktop application for DeepSeek Harness with a bundled dsh runtime and external plugins.',
+      target: linuxTargets,
+    },
+    deb: {
+      packageName: 'deepseek-harness',
+      maintainer: 'Hangzhou DeepSeek Artificial Intelligence Co., Ltd. <noreply@deepseek.com>',
+      priority: 'optional',
+      packageCategory: 'devel',
+      depends: [
+        'libgtk-3-0 | libgtk-3-0t64',
+        'libnotify4',
+        'libnss3',
+        'libxss1',
+        'libxtst6',
+        'xdg-utils',
+        'libatspi2.0-0 | libatspi2.0-0t64',
+        'libuuid1',
+        'libsecret-1-0',
+      ],
+      recommends: ['libayatana-appindicator3-1 | libappindicator3-1'],
     },
     nsis: {
       uninstallDisplayName: '${productName}',

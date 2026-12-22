@@ -30,6 +30,24 @@ export interface DesktopElectronBuilderConfig {
     readonly sign: boolean
     readonly writeUpdateInfo: boolean
   }
+  readonly linux: {
+    readonly syncDesktopName: true
+    readonly executableName: 'deepseek-harness'
+    readonly executableArgs: readonly []
+    readonly icon: string
+    readonly category: 'Development'
+    readonly synopsis: string
+    readonly description: string
+    readonly target: readonly ('AppImage' | 'deb')[]
+  }
+  readonly deb: {
+    readonly packageName: 'deepseek-harness'
+    readonly maintainer: string
+    readonly priority: 'optional'
+    readonly packageCategory: 'devel'
+    readonly depends: readonly string[]
+    readonly recommends: readonly string[]
+  }
   readonly win: {
     readonly forceCodeSigning: boolean
     readonly signtoolOptions: {
