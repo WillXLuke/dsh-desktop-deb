@@ -2192,7 +2192,7 @@ describe('Weighted approval machine workflow', () => {
     expect(teamTokenIndex).toBeLessThan(setupIndex)
     expect(setupIndex).toBeGreaterThan(steps.indexOf(checkout!))
     expect(steps[setupIndex]?.if).toBeUndefined()
-    expect(steps[setupIndex]?.uses).toBe('actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1')
+    expect(steps[setupIndex]?.uses).toBe('actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0')
     expect(steps[setupIndex]?.with).toMatchObject({ token: readTokenExpression })
     const pythonJob = workflowJob(loadWorkflow('.github/workflows/ci-python.yml'), 'python-sdk')
     expect(pythonJob.steps).toContainEqual({
@@ -2376,7 +2376,7 @@ describe('Weighted approval credentials', () => {
 
   it('detects a missing explicit read token on machine workflow Python setup', () => {
     const workflow = loadWorkflow('.github/workflows/weighted-approval-machine.yml')
-    const setupViolation = 'evaluate: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 must pass the read token explicitly'
+    const setupViolation = 'evaluate: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 must pass the read token explicitly'
     expectImplicitDefaultDetected(workflow, 'evaluate', (steps) => {
       const step = steps.find(value => typeof value.uses === 'string' && value.uses.startsWith('actions/setup-python@'))
       if (!isRecord(step) || !isRecord(step.with)) throw new TypeError('setup-python step must define with')
