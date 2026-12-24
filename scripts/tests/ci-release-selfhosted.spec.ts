@@ -126,7 +126,7 @@ for (const [file, jobIds] of [['release.yml', ['dependencies', 'pack']], ['relea
           expect(job.steps[cacheIndex]?.run).toContain('echo "NODE_COMPILE_CACHE=${{ runner.temp }}/node-compile-cache" >> "$GITHUB_ENV"')
           expect(job.steps[cacheIndex]?.run).toContain('echo "npm_config_devdir=${{ runner.temp }}/node-gyp" >> "$GITHUB_ENV"')
           expect(job.steps[cacheIndex]?.run).toContain('echo "TMPDIR=${{ runner.temp }}" >> "$GITHUB_ENV"')
-          expect(job.steps.find(step => step.uses === 'pnpm/action-setup@v5.0.0')?.with?.dest)
+          expect(job.steps.find(step => step.uses === 'pnpm/action-setup@v6.1.1')?.with?.dest)
             .toBe('${{ runner.temp }}/setup-pnpm-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}')
           expect(job.steps.find(step => step.name === 'Install (immutable)')?.run).toBe('pnpm install --frozen-lockfile')
         })
@@ -294,7 +294,7 @@ it('skips installation and signing on a helper match and exports the original pr
   expect(inputs.run).toBe('node scripts/cua-helper/build-inputs.ts')
   expect(inputs.if).toBeUndefined()
   expect(job.steps.indexOf(inputs)).toBeLessThan(job.steps.indexOf(select))
-  const expensive = job.steps.filter(step => step.uses === 'pnpm/action-setup@v5.0.0'
+  const expensive = job.steps.filter(step => step.uses === 'pnpm/action-setup@v6.1.1'
     || step.name === 'Install locked dependencies' || step.name === 'Build and verify notarized applications'
     || step.uses === 'actions/upload-artifact@v7.0.1')
   expect(expensive).toHaveLength(4)
@@ -504,7 +504,7 @@ it.each([
   const steps = workflow('cua-helper-package-macos.yml').jobs['package']!.steps
   const selection = steps.find(step => step.name === 'Find reusable CUA helper')!
   expect(Boolean(evaluate(selection.if!, reuse ? { 'inputs.reuse': true } : {}))).toBe(reuse)
-  for (const step of steps.filter(step => step.uses === 'pnpm/action-setup@v5.0.0'
+  for (const step of steps.filter(step => step.uses === 'pnpm/action-setup@v6.1.1'
     || step.name === 'Install locked dependencies' || step.name === 'Build and verify notarized applications'
     || step.uses === 'actions/upload-artifact@v7.0.1')) {
     expect(evaluate(step.if!, { 'steps.retained.outputs.artifact-id': artifactId })).toBe(build)
