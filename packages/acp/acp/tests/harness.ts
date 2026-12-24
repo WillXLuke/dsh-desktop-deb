@@ -9,13 +9,27 @@ import {
   client as createAcpClientApp,
   methods,
   ndJsonStream,
-  type Agent as AcpAgent,
+  type AuthenticateRequest,
+  type AuthenticateResponse,
+  type CancelNotification,
+  type CloseSessionRequest,
+  type CloseSessionResponse,
+  type InitializeRequest,
+  type InitializeResponse,
+  type ListSessionsRequest,
+  type ListSessionsResponse,
+  type NewSessionRequest,
+  type NewSessionResponse,
   type PromptRequest,
   type PromptResponse,
   type RequestPermissionRequest,
   type RequestPermissionResponse,
+  type ResumeSessionRequest,
+  type ResumeSessionResponse,
   type SendRequestOptions,
   type SessionNotification,
+  type SetSessionConfigOptionRequest,
+  type SetSessionConfigOptionResponse,
   type Stream,
 } from '@agentclientprotocol/sdk'
 import AttachmentStore, { AttachmentError } from '@deepseek-ai/dsh-attachment'
@@ -185,15 +199,15 @@ export type CapturedUpdate = SessionNotification['update']
 
 /** Stable-v1 client methods exercised by the bridge tests. */
 interface BridgeClient {
-  initialize: NonNullable<AcpAgent['initialize']>
-  authenticate: NonNullable<AcpAgent['authenticate']>
-  newSession: NonNullable<AcpAgent['newSession']>
-  listSessions: NonNullable<AcpAgent['listSessions']>
-  resumeSession: NonNullable<AcpAgent['resumeSession']>
-  closeSession: NonNullable<AcpAgent['closeSession']>
-  setSessionConfigOption: NonNullable<AcpAgent['setSessionConfigOption']>
+  initialize: (params: InitializeRequest) => Promise<InitializeResponse>
+  authenticate: (params: AuthenticateRequest) => Promise<AuthenticateResponse>
+  newSession: (params: NewSessionRequest) => Promise<NewSessionResponse>
+  listSessions: (params: ListSessionsRequest) => Promise<ListSessionsResponse>
+  resumeSession: (params: ResumeSessionRequest) => Promise<ResumeSessionResponse>
+  closeSession: (params: CloseSessionRequest) => Promise<CloseSessionResponse>
+  setSessionConfigOption: (params: SetSessionConfigOptionRequest) => Promise<SetSessionConfigOptionResponse>
   prompt: (params: PromptRequest, options?: SendRequestOptions) => Promise<PromptResponse>
-  cancel: NonNullable<AcpAgent['cancel']>
+  cancel: (params: CancelNotification) => Promise<void>
 }
 
 export interface BridgeHarness {
