@@ -12,8 +12,8 @@ export interface WebOutputChunk {
   modules: Record<string, unknown>
   imports: string[]
   dynamicImports: string[]
-  implicitlyLoadedBefore: string[]
-  referencedFiles: string[]
+  implicitlyLoadedBefore?: string[]
+  referencedFiles?: string[]
   viteMetadata?: { importedCss: Set<string>; importedAssets: Set<string> }
 }
 
@@ -32,8 +32,9 @@ export type WebOutputBundle = Record<string, WebOutputChunk | WebOutputAsset>
 export interface WebModuleInfo {
   importedIds: readonly string[]
   dynamicallyImportedIds: readonly string[]
-  isExternal: boolean
-  isIncluded: boolean | null
+  code?: string | null
+  isExternal?: boolean
+  isIncluded?: boolean | null
 }
 
 interface AssetReference {
@@ -88,8 +89,8 @@ export class WebProductBundleIsolation {
         modules: { ...item.modules },
         imports: [...item.imports],
         dynamicImports: [...item.dynamicImports],
-        implicitlyLoadedBefore: [...item.implicitlyLoadedBefore],
-        referencedFiles: [...item.referencedFiles],
+        implicitlyLoadedBefore: [...item.implicitlyLoadedBefore ?? []],
+        referencedFiles: [...item.referencedFiles ?? []],
         ...(item.viteMetadata === undefined ? {} : { viteMetadata: {
           importedCss: new Set(item.viteMetadata.importedCss),
           importedAssets: new Set(item.viteMetadata.importedAssets),
@@ -104,7 +105,9 @@ export class WebProductBundleIsolation {
     const entries: string[] = []
     for (const item of Object.values(bundle)) {
       if (item.type === 'chunk') {
-        for (const id of Object.keys(item.modules)) inputs.add(id)
+        for (const id of Object.keys(item.modules)) {
+          if (!id.startsWith('\0rolldown/')) inputs.add(id)
+        }
         if (item.facadeModuleId !== null) entries.push(physicalBundleInput(item.facadeModuleId) ?? item.facadeModuleId)
       }
     }
@@ -151,13 +154,16 @@ export class WebProductBundleIsolation {
       if (inputs === undefined) throw new Error(`Web product isolation: worker ${key} has no recorded build inputs`)
       for (const input of inputs) this.inputs.assertInput(input)
     }
+    const isExternal = (info: WebModuleInfo): boolean => info.isExternal === true || (info.isExternal === undefined && info.code === null)
+    const isIncluded = (info: WebModuleInfo): boolean => info.isIncluded !== false
     const checkModule = (id: string): void => {
       if (visitedModules.has(id)) return
       visitedModules.add(id)
+      if (id.startsWith('\0rolldown/')) return
       this.inputs.assertInput(id)
       const info = moduleInfo(id)
       if (info === null) throw new Error(`Web product isolation: module ${id} has no Rollup module record`)
-      if (info.isExternal) throw new Error(`Web product isolation: external module ${id} has no bundled input proof`)
+      if (isExternal(info)) throw new Error(`Web product isolation: external module ${id} has no bundled input proof`)
       if (/\.(?:css|less|sass|scss|styl|stylus|pcss|postcss|sss)(?:$|\?)/i.test(id) && !this.cssInputs.has(id)) {
         throw new Error(`Web product isolation: stylesheet ${id} has no recorded transform inputs`)
       }
@@ -165,8 +171,11 @@ export class WebProductBundleIsolation {
       for (const file of this.cssInputs.get(id) ?? []) this.inputs.assertInput(file)
       for (const child of [...info.importedIds, ...info.dynamicallyImportedIds]) {
         const childInfo = moduleInfo(child)
-        if (childInfo === null) throw new Error(`Web product isolation: module ${child} has no Rollup module record`)
-        if (childInfo.isIncluded || childInfo.isExternal) checkModule(child)
+        if (childInfo === null) {
+          if (child.startsWith('\0rolldown/')) continue
+          throw new Error(`Web product isolation: module ${child} has no Rollup module record`)
+        }
+        if (isIncluded(childInfo) || isExternal(childInfo)) checkModule(child)
       }
     }
     for (const name of queue) {
@@ -178,7 +187,7 @@ export class WebProductBundleIsolation {
       if (this.workerInputs.has(file)) checkWorker(file)
       else if (item.type === 'chunk') {
         for (const id of Object.keys(item.modules)) checkModule(id)
-        queue.push(...item.imports, ...item.dynamicImports, ...item.implicitlyLoadedBefore, ...item.referencedFiles)
+        queue.push(...item.imports, ...item.dynamicImports, ...item.implicitlyLoadedBefore ?? [], ...item.referencedFiles ?? [])
         queue.push(...item.viteMetadata?.importedCss ?? [], ...item.viteMetadata?.importedAssets ?? [])
       } else if (cssOwners.has(file)) {
         for (const id of cssOwners.get(file) ?? []) checkModule(id)
