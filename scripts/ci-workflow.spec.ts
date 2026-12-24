@@ -1797,7 +1797,7 @@ function expectApprovalReadSetup(steps: Record<string, unknown>[]) {
   expect(readToken).toMatchObject({
     name: 'Create read token',
     'continue-on-error': true,
-    uses: 'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1',
+    uses: 'actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc',
   })
   expect(readToken?.with).toEqual({
     'client-id': '${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}',
@@ -1933,7 +1933,7 @@ describe('Weighted approval workflow', () => {
     const delegationToken = steps.find(step => step.id === 'delegation-token')
     expect(delegationToken).toMatchObject({
       name: 'Create delegation token',
-      uses: 'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1',
+      uses: 'actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc',
     })
     expect(delegationToken?.with).toEqual({
       'client-id': '${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}',
@@ -2160,7 +2160,7 @@ describe('Weighted approval machine workflow', () => {
     expect(token).toMatchObject({
       name: 'Create comment token',
       'continue-on-error': true,
-      uses: 'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1',
+      uses: 'actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc',
     })
     expect(token?.with).toEqual({
       'client-id': '${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}',
@@ -2174,7 +2174,7 @@ describe('Weighted approval machine workflow', () => {
       name: 'Create team read token',
       if: "vars.DSH_PRODUCT_APPROVAL_TEAM != ''",
       'continue-on-error': true,
-      uses: 'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1',
+      uses: 'actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc',
     })
     expect(teamToken?.with).toEqual({
       'client-id': '${{ vars.DSH_APPROVAL_APP_CLIENT_ID }}',
@@ -2564,7 +2564,7 @@ describe('Issue lifecycle workflow', () => {
     expect(tokenStep).toMatchObject({
       id: 'app-token',
       if: "${{ steps.preflight.outputs.needs-project == 'true' }}",
-      uses: 'actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1',
+      uses: 'actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc',
       with: {
         'client-id': '${{ vars.DSH_ISSUE_APP_CLIENT_ID }}',
         'private-key': '${{ secrets.DSH_ISSUE_APP_PRIVATE_KEY }}',
